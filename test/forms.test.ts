@@ -89,7 +89,8 @@ test("unload aborts a pending service identity RPC", async () => {
     return new Promise((_, reject) => signal!.addEventListener("abort", () => reject(signal!.reason), { once: true }))
   } }) } as unknown as OpenCodeClient
   const discover = spyOn(Service, "discover").mockResolvedValue({ url: "http://test", auth: undefined })
-  const make = spyOn(OpenCode, "make").mockReturnValue(client)
+  const make = Object.getOwnPropertyDescriptor(OpenCode, "make")!
+  Object.defineProperty(OpenCode, "make", { configurable: true, value: () => client })
   const forms = new RuntimeForms((signal) => formClient("instance", "/test", signal))
   try {
     const opening = forms.open({ sessionID: "ses_test", title: "Select", fields: [{ key: "model", type: "string" }] }, async () => {}).catch(() => {})
@@ -97,7 +98,7 @@ test("unload aborts a pending service identity RPC", async () => {
     await forms.close()
     await opening
     expect(signal?.aborted).toBe(true)
-  } finally { await forms.close(); discover.mockRestore(); make.mockRestore() }
+  } finally { await forms.close(); discover.mockRestore(); Object.defineProperty(OpenCode, "make", make) }
 })
 
 test("poll failure cancels the original and retains the error question until unload", async () => {

@@ -119,7 +119,8 @@ test("Desktop question forms select models, compatible provider pairs, and resto
     } },
   } as unknown as OpenCodeClient
   const discover = spyOn(Service, "discover").mockResolvedValue({ url: "http://test", auth: undefined })
-  const make = spyOn(OpenCode, "make").mockReturnValue(client)
+  const make = Object.getOwnPropertyDescriptor(OpenCode, "make")!
+  Object.defineProperty(OpenCode, "make", { configurable: true, value: () => client })
   const context = {
     location: { directory: "/test" },
     session: {
@@ -211,6 +212,6 @@ test("Desktop question forms select models, compatible provider pairs, and resto
   } finally {
     if (cleanup) await cleanup()
     discover.mockRestore()
-    make.mockRestore()
+    Object.defineProperty(OpenCode, "make", make)
   }
 })

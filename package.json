@@ -53,8 +53,8 @@
     "typescript": "^5.8.2"
   },
   "dependencies": {
-    "@opencode/client": "2.0.6",
-    "@opencode/plugin": "2.0.6",
-    "zod": "4.1.8"
+    "@opencode/client": "2.1.4",
+    "@opencode/plugin": "2.1.4",
+    "zod": "4.6.7"
   }
 }
