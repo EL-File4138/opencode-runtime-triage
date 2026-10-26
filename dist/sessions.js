@@ -37,13 +37,16 @@ export class RuntimeSessions {
                 continue;
             }
             let previous = this.selected.get(id);
-            // A manual model selection supersedes our saved selection.
+            // A changed selection supersedes our saved selection, but an explicit
+            // runtime command can immediately override it in the invoking session.
             if (previous && (!session.model || selectionKey(session.model) !== selectionKey(previous.applied))) {
                 this.selected.delete(id);
                 previous = undefined;
-                if (session.model)
-                    this.manual.set(id, selectionKey(session.model));
-                continue;
+                if (!force || id !== sessionID) {
+                    if (session.model)
+                        this.manual.set(id, selectionKey(session.model));
+                    continue;
+                }
             }
             // Keep a manual /models choice until an explicit runtime command forces a new override.
             const manual = this.manual.get(id);

@@ -71,3 +71,35 @@ test("manual model selections are preserved until a runtime command forces an ov
   await sessions.sync(target, "ses_test", true)
   expect(session.model).toEqual({ ...runtime, variant: "default" })
 })
+
+test("an explicit override immediately replaces a resumed session's changed selection", async () => {
+  const original = { providerID: "source", id: "model", variant: "high" }
+  const resumed = { providerID: "source", id: "resumed", variant: "high" }
+  const first = { providerID: "first", id: "model", variant: "high" }
+  const target = { providerID: "target", id: "model", variant: "high" }
+  const sessions = new Map([
+    ["active", { agent: "build", model: original, location: { directory: "/test" } }],
+    ["other", { agent: "build", model: original, location: { directory: "/test" } }],
+  ])
+  const ctx = {
+    location: { directory: "/test" },
+    session: {
+      get: async ({ sessionID }: { sessionID: string }) => structuredClone(sessions.get(sessionID)!),
+      switchModel: async ({ sessionID, model }: { sessionID: string; model: ModelRef }) => {
+        sessions.get(sessionID)!.model = { ...model, variant: model.variant ?? "default" }
+      },
+    },
+  }
+  const runtime = new RuntimeSessions(ctx as unknown as Plugin.Context)
+  await runtime.sync(new Map([["build", first]]), "active")
+  await runtime.sync(new Map([["build", first]]), "other")
+  sessions.get("active")!.model = { ...resumed }
+  sessions.get("other")!.model = { ...resumed }
+
+  await runtime.sync(new Map([["build", target]]), "active", true)
+  expect(sessions.get("active")!.model).toEqual(target)
+  expect(sessions.get("other")!.model).toEqual(resumed)
+  await runtime.sync(new Map())
+  expect(sessions.get("active")!.model).toEqual(resumed)
+  expect(sessions.get("other")!.model).toEqual(resumed)
+})
