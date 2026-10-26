@@ -1,6 +1,6 @@
 {
   "name": "opencode-runtime-triage",
-  "version": "1.0.3",
+  "version": "1.1.0",
   "description": "Runtime-only per-agent model and provider overrides for the OpenCode TUI",
   "type": "module",
   "main": "./dist/server.js",
